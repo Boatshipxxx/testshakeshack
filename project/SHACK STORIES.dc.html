@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Zen Kaku Gothic New',sans-serif;background:#FBF7EC;color:#1F1E18;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:#4A8B2C;color:#fff}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-14px) rotate(var(--r,0deg))}}
+  @keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  @media(max-width:920px){
+    [data-nav="desktop"]{display:none!important}
+    [data-nav="burger"]{display:flex!important}
+    #content > div:last-child{grid-template-columns:repeat(2,1fr)!important}
+    #recruit [style*="repeat(3,1fr)"]{grid-template-columns:1fr!important}
+    #feature [style*="repeat"]{grid-template-columns:1fr!important}
+    #stand > div, #movie > div{grid-template-columns:1fr!important}
+    footer [style*="1.2fr 1fr 1fr 1fr"]{grid-template-columns:1fr 1fr!important}
+  }
+  .pickup-card .pickup-logo{opacity:0;transform:scale(.82);transition:opacity .3s ease,transform .35s cubic-bezier(.2,.9,.3,1.4)}
+  .pickup-card:hover .pickup-logo{opacity:1;transform:scale(1)}
+  .pickup-card .pickup-ph{transition:filter .3s ease}
+  .pickup-card:hover .pickup-ph{filter:saturate(0)}
+  @media(max-width:680px){
+    section[id="about"] > div:last-child{grid-template-columns:1fr!important}
+    #content > div:last-child{grid-template-columns:1fr!important}
+  }
+</style>
+</helmet>
+<div style="overflow-x:hidden">
+
+<!-- ===== HEADER ===== -->
+<div style="position:sticky;top:0;z-index:50">
+  <div style="background:#2E5E1A;color:#EDE6CF;font:600 11px/1 'Jost',sans-serif;letter-spacing:.14em">
+    <div style="max-width:1240px;margin:0 auto;padding:9px 24px;display:flex;align-items:center;justify-content:space-between">
+      <span style="opacity:.85">SHAKE SHACK JAPAN — BRAND MAGAZINE</span>
+      <div style="display:flex;gap:18px;align-items:center">
+        <a href="https://www.instagram.com/shakeshackjpn/" target="_blank" rel="noopener" style="opacity:.85">INSTAGRAM</a>
+        <a href="https://www.tiktok.com/@shakeshack_jpn" target="_blank" rel="noopener" style="opacity:.85">TIKTOK</a>
+        <button onClick="{{ toggleSearch }}" style="background:none;border:0;color:#EDE6CF;font:600 11px 'Jost',sans-serif;letter-spacing:.14em;cursor:pointer;display:flex;align-items:center;gap:6px">
+          <span style="display:inline-block;width:12px;height:12px;border:1.5px solid currentColor;border-radius:50%"></span>SEARCH
+        </button>
+      </div>
+    </div>
+  </div>
+  <header style="background:#FBF7EC;border-bottom:1px solid #E6DCBF">
+    <div style="max-width:1240px;margin:0 auto;padding:0 24px;height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px">
+      <a href="#top" style="display:flex;align-items:center;gap:12px">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;background:#4A8B2C;color:#fff;border-radius:50%;font:700 13px 'Jost',sans-serif;letter-spacing:.04em;transform:rotate(-6deg)">SS</span>
+        <span style="font:700 22px/1 'Jost',sans-serif;letter-spacing:.02em;color:#1F1E18">SHACK STORIES</span>
+      </a>
+      <nav style="display:flex;align-items:center;gap:26px;font:600 13px 'Jost',sans-serif;letter-spacing:.06em" data-nav="desktop">
+        <a href="#about" style="padding:6px 0;border-bottom:2px solid transparent;transition:.2s" style-hover="color:#4A8B2C;border-bottom-color:#4A8B2C">ABOUT</a>
+        <a href="#feature" style="padding:6px 0;border-bottom:2px solid transparent;transition:.2s" style-hover="color:#4A8B2C;border-bottom-color:#4A8B2C">STORIES</a>
+        <a href="#stand" style="padding:6px 0;border-bottom:2px solid transparent;transition:.2s" style-hover="color:#4A8B2C;border-bottom-color:#4A8B2C">STAND FOR GOOD</a>
+      </nav>
+      <button onClick="{{ toggleMenu }}" style="display:none;background:#4A8B2C;border:0;color:#fff;width:46px;height:46px;border-radius:10px;cursor:pointer;flex-direction:column;gap:4px;align-items:center;justify-content:center" data-nav="burger">
+        <span style="width:18px;height:2px;background:#fff;display:block"></span>
+        <span style="width:18px;height:2px;background:#fff;display:block"></span>
+        <span style="width:18px;height:2px;background:#fff;display:block"></span>
+      </button>
+    </div>
+  </header>
+</div>
+
+<!-- ===== SEARCH OVERLAY ===== -->
+<sc-if value="{{ searchOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:60;background:rgba(46,94,26,.97);display:flex;align-items:flex-start;justify-content:center;padding-top:18vh">
+    <div style="width:min(640px,90vw)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <span style="font:700 13px 'Jost',sans-serif;letter-spacing:.2em;color:#CFE3B8">SEARCH SHACK STORIES</span>
+        <button onClick="{{ toggleSearch }}" style="background:none;border:0;color:#fff;font:600 13px 'Jost',sans-serif;letter-spacing:.1em;cursor:pointer">CLOSE ✕</button>
+      </div>
+      <input placeholder="キーワードを入力" style="width:100%;background:transparent;border:0;border-bottom:2px solid #CFE3B8;color:#fff;font:400 28px 'Zen Kaku Gothic New',sans-serif;padding:10px 0;outline:none">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:26px">
+        <span style="color:#CFE3B8;font:600 12px 'Jost',sans-serif;letter-spacing:.1em;padding-top:4px">POPULAR</span>
+        <span style="color:#fff;font-size:13px;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:6px 14px">ShackBurger</span>
+        <span style="color:#fff;font-size:13px;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:6px 14px">期間限定</span>
+        <span style="color:#fff;font-size:13px;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:6px 14px">サステナビリティ</span>
+        <span style="color:#fff;font-size:13px;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:6px 14px">店舗</span>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ===== MOBILE MENU ===== -->
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:60;background:#FBF7EC;padding:24px;display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:center;height:48px">
+      <span style="font:700 20px 'Jost',sans-serif">SHACK STORIES</span>
+      <button onClick="{{ toggleMenu }}" style="background:#4A8B2C;border:0;color:#fff;width:46px;height:46px;border-radius:10px;font-size:18px;cursor:pointer">✕</button>
+    </div>
+    <nav style="display:flex;flex-direction:column;gap:4px;margin-top:24px;font:700 22px 'Jost',sans-serif">
+      <a href="#about" onClick="{{ closeMenu }}" style="padding:14px 0;border-bottom:1px solid #E6DCBF">ABOUT</a>
+      <a href="#feature" onClick="{{ closeMenu }}" style="padding:14px 0;border-bottom:1px solid #E6DCBF">STORIES</a>
+      <a href="#stand" onClick="{{ closeMenu }}" style="padding:14px 0;border-bottom:1px solid #E6DCBF">STAND FOR GOOD</a>
+    </nav>
+  </div>
+</sc-if>
+
+<!-- ===== HERO / KV ===== -->
+<section id="top" style="position:relative;background:#4A8B2C;color:#fff;overflow:hidden">
+  <div style="position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.12),transparent 45%)"></div>
+  <div style="max-width:1240px;margin:0 auto;padding:64px 24px 72px;position:relative;min-height:560px;display:flex;flex-direction:column;justify-content:center">
+    <div style="position:relative;display:inline-block;margin-bottom:34px">
+      <img src="uploads/logo111_w.png" alt="SHAKE SHACK" style="display:block;width:min(480px,78vw);height:auto;filter:drop-shadow(0 10px 22px rgba(0,0,0,.30))">
+      <span style="position:absolute;top:-10px;right:-8px;background:#FBF7EC;color:#2E5E1A;font:700 11px 'Jost',sans-serif;letter-spacing:.14em;padding:7px 14px;border-radius:30px;box-shadow:0 8px 18px rgba(0,0,0,.25);transform:rotate(6deg)">BRAND MAGAZINE</span>
+    </div>
+    <h1 style="font:700 clamp(44px,8vw,104px)/.94 'Jost',sans-serif;letter-spacing:-.01em;margin:18px 0 0;max-width:14ch">STAND FOR SOMETHING GOOD</h1>
+    <p style="font:500 17px/1.9 'Zen Kaku Gothic New',sans-serif;margin-top:26px;max-width:30ch;color:#F2F7E8">うまいバーガーも、いい時間も。<br>みんなでつくる、Shackのものがたり。</p>
+    <a href="#movie" style="display:inline-flex;align-items:center;gap:14px;margin-top:34px;width:fit-content;background:#FBF7EC;color:#2E5E1A;padding:14px 22px;border-radius:40px;font:700 13px 'Jost',sans-serif;letter-spacing:.08em" style-hover="background:#fff">
+      <span style="display:inline-flex;width:30px;height:30px;border-radius:50%;background:#4A8B2C;color:#fff;align-items:center;justify-content:center">▶</span>
+      WE ARE SHACK — 1年のダイジェスト
+    </a>
+  </div>
+  <!-- floating KV image placeholders -->
+  <div style="position:absolute;top:40px;right:-10px;width:230px;height:260px;background-image:repeating-linear-gradient(135deg,#5fa23f 0 12px,#69aa48 12px 24px);border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff;font:600 11px 'Jost',monospace;letter-spacing:.1em;box-shadow:0 20px 40px rgba(0,0,0,.18);--r:5deg;animation:floaty 7s ease-in-out infinite">PHOTO / BURGER</div>
+  <div style="position:absolute;bottom:48px;right:210px;width:180px;height:180px;background-image:repeating-linear-gradient(135deg,#5fa23f 0 12px,#69aa48 12px 24px);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:600 11px 'Jost',monospace;letter-spacing:.1em;box-shadow:0 18px 36px rgba(0,0,0,.18);--r:0deg;animation:floaty 9s ease-in-out infinite .8s">PHOTO / SHAKE</div>
+  <div style="position:absolute;top:90px;right:280px;width:140px;height:160px;background-image:repeating-linear-gradient(135deg,#5fa23f 0 12px,#69aa48 12px 24px);border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font:600 10px 'Jost',monospace;letter-spacing:.08em;box-shadow:0 16px 30px rgba(0,0,0,.16);--r:-7deg;animation:floaty 8s ease-in-out infinite .4s">PHOTO / FRIES</div>
+</section>
+
+<!-- news ticker -->
+<div style="background:#2E5E1A;color:#EDE6CF;overflow:hidden;white-space:nowrap;border-bottom:3px solid #4A8B2C">
+  <div style="display:inline-flex;gap:48px;padding:11px 0;font:600 12px 'Jost',sans-serif;letter-spacing:.14em;animation:ticker 26s linear infinite">
+    <span>● NEW SHACK OPEN — 2026.07 OSAKA</span><span>● 期間限定「桜シェイク」販売中</span><span>● SHACK STORIES VOL.44 公開</span><span>● サステナビリティレポート 更新</span>
+    <span>● NEW SHACK OPEN — 2026.07 OSAKA</span><span>● 期間限定「桜シェイク」販売中</span><span>● SHACK STORIES VOL.44 公開</span><span>● サステナビリティレポート 更新</span>
+  </div>
+</div>
+
+<!-- ===== PICK UP ===== -->
+<section id="about" style="max-width:1240px;margin:0 auto;padding:90px 24px 30px">
+  <div style="display:flex;align-items:baseline;gap:18px;margin-bottom:36px">
+    <h2 style="font:700 40px 'Jost',sans-serif;letter-spacing:.02em;color:#1F1E18">PICK UP</h2>
+    <span style="font:500 14px 'Zen Kaku Gothic New',sans-serif;color:#8A8569">注目の記事</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px 28px">
+    <sc-for list="{{ pickup }}" as="item" hint-placeholder-count="6">
+      <a href="#" class="pickup-card" style="display:block;background:#fff;border:1px solid #ECE3C9;border-radius:16px;overflow:hidden;transition:.25s" style-hover="transform:translateY(-6px);box-shadow:0 18px 36px rgba(46,94,26,.12)">
+        <div style="position:relative;aspect-ratio:16/10;overflow:hidden">
+          <div class="pickup-ph" style="position:absolute;inset:0;background:url('uploads/RECRUIT-scaled.jpg') center/cover"></div>
+          <div class="pickup-logo" style="position:absolute;inset:0;background:rgba(74,139,44,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+            <span style="display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;background:#FBF7EC;color:#2E5E1A;border-radius:50%;font:700 19px 'Jost',sans-serif;transform:rotate(-6deg)">SS</span>
+            <span style="font:700 13px 'Jost',sans-serif;letter-spacing:.18em;color:#fff">SHACK STORIES</span>
+          </div>
+        </div>
+        <div style="padding:18px 20px 22px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <span style="font:700 10px 'Jost',sans-serif;letter-spacing:.1em;background:#4A8B2C;color:#fff;padding:4px 9px;border-radius:4px">{{ item.cat }}</span>
+            <span style="font:600 11px 'Jost',sans-serif;color:#8A8569;letter-spacing:.05em">{{ item.date }}</span>
+          </div>
+          <p style="font:500 15px/1.6 'Zen Kaku Gothic New',sans-serif;color:#262419">{{ item.title }}</p>
+        </div>
+      </a>
+    </sc-for>
+  </div>
+</section>
+
+<!-- ===== FEATURE ===== -->
+<section id="feature" style="background:#F2EAD6;margin-top:70px">
+  <div style="max-width:1240px;margin:0 auto;padding:84px 24px">
+    <div style="text-align:center;max-width:640px;margin:0 auto 12px">
+      <h2 style="font:700 40px 'Jost',sans-serif;letter-spacing:.02em">STORIES</h2>
+      <p style="font:500 16px/2 'Zen Kaku Gothic New',sans-serif;color:#4A463A;margin-top:20px">Shackは、おいしさをつくる人と、それを囲む人が肩を並べる場所。<br>互いに楽しみ合いながら、毎日を全力で味わうリアルなストーリーがここにある。</p>
+    </div>
+    <!-- PEOPLE (top half) -->
+    <div style="display:flex;justify-content:center;margin:44px 0 28px">
+      <span style="background:#4A8B2C;color:#fff;padding:11px 34px;border-radius:40px;font:700 13px 'Jost',sans-serif;letter-spacing:.1em">PEOPLE</span>
+    </div>
+    <div style="max-width:880px;margin:0 auto">
+      <sc-for list="{{ people }}" as="item" hint-placeholder-count="6">
+        <a href="#" style="display:flex;align-items:center;gap:22px;padding:18px 8px;border-bottom:1px solid #DCD0AC" style-hover="background:rgba(255,255,255,.5)">
+          <div style="width:96px;height:64px;flex:none;border-radius:8px;background:url('uploads/RECRUIT-scaled.jpg') center/cover"></div>
+          <span style="font:600 11px 'Jost',sans-serif;color:#8A8569;letter-spacing:.05em;width:110px;flex:none">{{ item.date }}</span>
+          <span style="font:500 15px 'Zen Kaku Gothic New',sans-serif;color:#262419;flex:1">{{ item.title }}</span>
+          <span style="font:700 11px 'Jost',sans-serif;color:#4A8B2C;letter-spacing:.1em">CHECK →</span>
+        </a>
+      </sc-for>
+    </div>
+    <div style="text-align:center;margin-top:34px">
+      <a href="#" style="display:inline-block;border:2px solid #2E5E1A;color:#2E5E1A;border-radius:40px;padding:13px 40px;font:700 13px 'Jost',sans-serif;letter-spacing:.1em" style-hover="background:#2E5E1A;color:#fff">PEOPLE一覧を見る — VIEW ALL</a>
+    </div>
+    <!-- CROSS TALK (bottom half) -->
+    <div style="display:flex;justify-content:center;margin:64px 0 28px">
+      <span style="background:#4A8B2C;color:#fff;padding:11px 34px;border-radius:40px;font:700 13px 'Jost',sans-serif;letter-spacing:.1em">SHACKtalk</span>
+    </div>
+    <div style="max-width:880px;margin:0 auto">
+      <sc-for list="{{ talk }}" as="item" hint-placeholder-count="6">
+        <a href="#" style="display:flex;align-items:center;gap:22px;padding:18px 8px;border-bottom:1px solid #DCD0AC" style-hover="background:rgba(255,255,255,.5)">
+          <div style="width:96px;height:64px;flex:none;border-radius:8px;background:url('uploads/RECRUIT-scaled.jpg') center/cover"></div>
+          <span style="font:600 11px 'Jost',sans-serif;color:#8A8569;letter-spacing:.05em;width:110px;flex:none">{{ item.date }}</span>
+          <span style="font:500 15px 'Zen Kaku Gothic New',sans-serif;color:#262419;flex:1">{{ item.title }}</span>
+          <span style="font:700 11px 'Jost',sans-serif;color:#4A8B2C;letter-spacing:.1em">CHECK →</span>
+        </a>
+      </sc-for>
+    </div>
+    <div style="text-align:center;margin-top:34px">
+      <a href="#" style="display:inline-block;border:2px solid #2E5E1A;color:#2E5E1A;border-radius:40px;padding:13px 40px;font:700 13px 'Jost',sans-serif;letter-spacing:.1em" style-hover="background:#2E5E1A;color:#fff">SHACKtalk一覧を見る — VIEW ALL</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STAND FOR GOOD (flagship, mirrors JOSIEKIDEN) ===== -->
+<section id="stand" style="background:#2E5E1A;color:#fff">
+  <div style="max-width:1240px;margin:0 auto;padding:84px 24px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center">
+    <div>
+      <span style="font:700 12px 'Jost',sans-serif;letter-spacing:.22em;color:#A8D08C">FLAGSHIP SERIES</span>
+      <h2 style="font:700 clamp(34px,5vw,60px)/1 'Jost',sans-serif;margin:16px 0 0">STAND FOR GOOD</h2>
+      <p style="font:500 16px/2 'Zen Kaku Gothic New',sans-serif;color:#E4EFD7;margin-top:22px;max-width:42ch">地域とつながり、環境に配慮し、よい素材を選ぶ。Shackが創業のマディソン・スクエア・パークから大切にしてきた「Stand For Something Good」の精神を、日本の現場から伝える看板シリーズ。</p>
+      <a href="#" style="display:inline-flex;align-items:center;gap:12px;margin-top:30px;background:#4A8B2C;color:#fff;padding:14px 26px;border-radius:40px;font:700 13px 'Jost',sans-serif;letter-spacing:.08em" style-hover="background:#5fa23f">シリーズを読む →</a>
+    </div>
+    <div style="aspect-ratio:4/3;border-radius:18px;background:url('https://shakeshack.jp/wp2/wp-content/themes/shake_shack/assets/img/page/recruit-kv_pc.jpg') center/cover #3a6e24"></div>
+  </div>
+</section>
+
+<!-- ===== MOVIE ===== -->
+<section id="movie" style="position:relative;background:#1F2A16;color:#fff;overflow:hidden">
+  <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(135deg,#27361c 0 18px,#2c3d20 18px 36px);opacity:.6"></div>
+  <div style="max-width:1240px;margin:0 auto;padding:84px 24px;position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center">
+    <div style="aspect-ratio:16/9;border-radius:16px;background:#000;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.15)">
+      <span style="display:inline-flex;width:74px;height:74px;border-radius:50%;background:#4A8B2C;align-items:center;justify-content:center;font-size:26px">▶</span>
+    </div>
+    <div>
+      <span style="font:700 12px 'Jost',sans-serif;letter-spacing:.22em;color:#A8D08C">MOVIE</span>
+      <h2 style="font:700 30px/1.3 'Jost',sans-serif;margin:14px 0 0">SHAKE SHACK<br>OFFICIAL CHANNEL</h2>
+      <p style="font:500 15px/1.9 'Zen Kaku Gothic New',sans-serif;color:#D6E2C9;margin-top:18px">Shackの裏側、つくり手の想い、地域とのつながり。動画でしか伝わらない「いい時間」をお届けします。</p>
+      <a href="#" style="display:inline-block;margin-top:24px;border:2px solid #fff;color:#fff;border-radius:40px;padding:12px 30px;font:700 12px 'Jost',sans-serif;letter-spacing:.1em" style-hover="background:#fff;color:#1F2A16">詳しく見る</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RECRUIT (Ivy Company links — final row before footer) ===== -->
+<section id="recruit" style="background:#FBF7EC;border-top:4px solid #4A8B2C">
+  <div style="max-width:1240px;margin:0 auto;padding:80px 24px">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:40px">
+      <div>
+        <span style="font:700 12px 'Jost',sans-serif;letter-spacing:.22em;color:#4A8B2C">RECRUIT</span>
+        <h2 style="font:700 clamp(34px,6vw,68px)/1 'Jost',sans-serif;letter-spacing:-.01em;margin:12px 0 10px;color:#2E5E1A;text-transform:uppercase">Come On <span style="color:#4A8B2C">ShakeShack</span><br>Teams<span style="display:inline-block;transform:rotate(-8deg);color:#4A8B2C">!！</span></h2>
+        <p style="font:500 14px 'Zen Kaku Gothic New',sans-serif;color:#6B6650">運営：アイビーカンパニー株式会社 — 「誰と働いたか」を大切にする仲間を募集しています。</p>
+      </div>
+      <a href="https://www.ivy-company.jp/recruit/" target="_blank" rel="noopener" style="background:#4A8B2C;color:#fff;border-radius:40px;padding:14px 30px;font:700 13px 'Jost',sans-serif;letter-spacing:.08em" style-hover="background:#3a6e24">採用サイトトップ →</a>
+    </div>
+    <sc-for list="{{ recruit }}" as="grp" hint-placeholder-count="1">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(244px,1fr));gap:22px">
+        <sc-for list="{{ grp.links }}" as="lk" hint-placeholder-count="4">
+          <a href="{{ lk.url }}" target="_blank" rel="noopener" style="display:flex;flex-direction:column;justify-content:space-between;min-height:208px;background:#4A8B2C;color:#fff;border-radius:26px;padding:26px 26px 24px;box-shadow:0 8px 0 #2E5E1A;transition:transform .16s ease,box-shadow .16s ease;position:relative;overflow:hidden" style-hover="transform:translate(0,-5px) rotate(-1.2deg);box-shadow:0 13px 0 #2E5E1A">
+            <div style="position:absolute;right:-26px;top:-26px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.12)"></div>
+            <div>
+              <span style="display:inline-block;background:#FBF7EC;color:#2E5E1A;font:700 10px 'Jost',sans-serif;letter-spacing:.08em;padding:5px 11px;border-radius:20px">{{ lk.tag }}</span>
+              <div style="font:700 30px/1.05 'Jost',sans-serif;letter-spacing:.01em;margin-top:18px">{{ lk.en }}</div>
+              <div style="font:700 15px 'Zen Kaku Gothic New',sans-serif;margin-top:6px;color:#E7F2DC">{{ lk.label }}</div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px">
+              <span style="font:700 11px 'Jost',sans-serif;letter-spacing:.14em;color:#DCEFC8">APPLY NOW</span>
+              <span style="display:inline-flex;width:40px;height:40px;border-radius:50%;background:#FBF7EC;color:#2E5E1A;align-items:center;justify-content:center;font:700 17px 'Jost',sans-serif">→</span>
+            </div>
+          </a>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer style="background:#2E5E1A;color:#D8E4C9">
+  <div style="max-width:1240px;margin:0 auto;padding:70px 24px 0">
+    <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:36px">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;background:#4A8B2C;color:#fff;border-radius:50%;font:700 12px 'Jost',sans-serif;transform:rotate(-6deg)">SS</span>
+          <span style="font:700 20px 'Jost',sans-serif;color:#fff">SHACK STORIES</span>
+        </div>
+        <p style="font:500 13px/1.9 'Zen Kaku Gothic New',sans-serif;margin-top:18px;color:#BBCEA8;max-width:30ch">Shake Shack Japan のブランドマガジン。うまいバーガーと、いい時間のものがたりを。</p>
+        <div style="display:flex;gap:14px;margin-top:20px;font:700 11px 'Jost',sans-serif;letter-spacing:.1em">
+          <a href="https://www.instagram.com/shakeshackjpn/" target="_blank" rel="noopener" style="color:#fff;opacity:.85">INSTAGRAM</a>
+          <a href="https://www.tiktok.com/@shakeshack_jpn" target="_blank" rel="noopener" style="color:#fff;opacity:.85">TIKTOK</a>
+        </div>
+      </div>
+      <sc-for list="{{ locations }}" as="loc" hint-placeholder-count="3">
+        <div>
+          <h4 style="font:700 12px 'Jost',sans-serif;letter-spacing:.1em;color:#fff;margin-bottom:12px">{{ loc.name }}</h4>
+          <p style="font:500 12px/1.9 'Zen Kaku Gothic New',sans-serif;color:#BBCEA8;white-space:pre-line">{{ loc.body }}</p>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:24px;margin-top:54px;padding:22px 0;border-top:1px solid rgba(255,255,255,.16);font:600 12px 'Jost',sans-serif;letter-spacing:.06em">
+      <a href="#" style="opacity:.85">SITEMAP</a>
+      <a href="#" style="opacity:.85">ABOUT THIS SITE</a>
+      <a href="#" style="opacity:.85">PRIVACY POLICY</a>
+      <a href="#recruit" style="opacity:.85">RECRUIT</a>
+    </div>
+    <div style="padding:18px 0 28px;font:500 11px 'Jost',sans-serif;letter-spacing:.08em;color:#9DB389">© SHACK STORIES — TEST SITE. Brand magazine mock by BOATSHIP. All rights reserved.</div>
+  </div>
+</footer>
+
+<!-- page top -->
+<sc-if value="{{ showTop }}" hint-placeholder-val="{{ false }}">
+  <button onClick="{{ scrollTop }}" style="position:fixed;right:22px;bottom:22px;z-index:40;width:52px;height:52px;border-radius:50%;background:#4A8B2C;color:#fff;border:0;cursor:pointer;font-size:20px;box-shadow:0 10px 24px rgba(0,0,0,.22)" style-hover="background:#3a6e24">↑</button>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { tab: 'people', menuOpen: false, searchOpen: false, showTop: false };
+
+  componentDidMount() {
+    this._onScroll = () => {
+      const s = (document.scrollingElement || document.documentElement).scrollTop;
+      const v = s > 600;
+      if (v !== this.state.showTop) this.setState({ showTop: v });
+    };
+    window.addEventListener('scroll', this._onScroll, { passive: true });
+  }
+  componentWillUnmount() { window.removeEventListener('scroll', this._onScroll); }
+
+  renderVals() {
+    const tabBase = "border:0;cursor:pointer;padding:13px 34px;border-radius:40px;font:700 13px 'Jost',sans-serif;letter-spacing:.1em;transition:color .2s,box-shadow .2s,background-color .2s;";
+    const on = tabBase + "background:#4A8B2C;color:#fff;box-shadow:inset 0 0 0 2px #4A8B2C;";
+    const off = tabBase + "background:#F2EAD6;color:#4A463A;box-shadow:inset 0 0 0 2px #C9BC95;";
+
+    const pickup = [
+      { cat:'CROSS TALK', date:'2026.6.24', ph:'PHOTO / TALK',   title:'はじまりはマディソン・スクエア・パーク。Shackが大切にしてきたこと。' },
+      { cat:'PEOPLE',     date:'2026.5.30', ph:'PHOTO / TEAM',   title:'チームメンバーが語る、Shackでの一日。' },
+      { cat:'STORY',      date:'2026.5.12', ph:'PHOTO / BEEF',   title:'100%アンガスビーフへのこだわり、その理由。' },
+      { cat:'EVENT',      date:'2026.4.20', ph:'PHOTO / SAKURA', title:'桜とShack。期間限定メニュー誕生の舞台裏。' },
+      { cat:'NEWS',       date:'2026.4.02', ph:'PHOTO / OPEN',   title:'7月、大阪に新店オープン。地域とつながる新しいShack。' },
+      { cat:'STAND',      date:'2026.3.18', ph:'PHOTO / GREEN',  title:'店舗から始めるサステナビリティ。小さな一歩の積み重ね。' },
+    ];
+    const people = [
+      { date:'2026.5.30 Fri', title:'SHACK PEOPLE Vol.44 — キッチンを支えるクルーの素顔' },
+      { date:'2026.5.16 Fri', title:'SHACK PEOPLE Vol.43 — はじめての店長、最初の一年' },
+      { date:'2026.5.02 Fri', title:'SHACK PEOPLE Vol.42 — シェイクを極めるという仕事' },
+      { date:'2026.4.18 Fri', title:'SHACK PEOPLE Vol.41 — 笑顔をつくるホスピタリティ' },
+      { date:'2026.4.04 Fri', title:'SHACK PEOPLE Vol.40 — 新人クルーが見た、Shackの現場' },
+      { date:'2026.3.21 Fri', title:'SHACK PEOPLE Vol.39 — エリアマネージャーの一日に密着' },
+    ];
+    const talk = [
+      { date:'2026.6.24 Wed', title:'変わり続けることが、らしさを守る。ブランドチームの挑戦。' },
+      { date:'2026.5.28 Wed', title:'「いい素材」をどう選ぶ？ 仕入れ担当が語るこだわり。' },
+      { date:'2026.5.10 Sat', title:'地域とともに育つ店づくり。出店チームのクロストーク。' },
+      { date:'2026.4.22 Tue', title:'おいしさは安全から。品質管理の現場を訪ねて。' },
+      { date:'2026.4.08 Tue', title:'期間限定メニューはこうして生まれる。開発の裏側。' },
+      { date:'2026.3.25 Tue', title:'クルーが主役。研修制度に込めた想いを聞く。' },
+    ];
+    const content = [
+      { no:'01', en:'SHACKS',  ph:'PHOTO / STORE', desc:'全国のShackをエリアごとに紹介。店舗ごとの個性や限定メニューはこちら。' },
+      { no:'02', en:'MENU',    ph:'PHOTO / MENU',  desc:'バーガー、シェイク、サイド。Shackのメニューへのこだわりを深掘り。' },
+      { no:'03', en:'NEWS',    ph:'PHOTO / NEWS',  desc:'新店情報やキャンペーン、ブランドの最新ニュースをお届けします。' },
+      { no:'04', en:'EVENT',   ph:'PHOTO / EVENT', desc:'期間限定メニューやコラボ、地域イベントの情報をリアルタイムで発信。' },
+    ];
+    const recruit = [
+      { head:'募集職種 / POSITIONS', links:[
+        { label:'新卒採用',   en:'NEW GRAD',  tag:'2027卒 募集中', url:'https://www.ivy-company.jp/recruit/information/newgraduates/' },
+        { label:'キャリア採用', en:'CAREER',    tag:'経験者 歓迎',   url:'https://www.ivy-company.jp/recruit/information/career/' },
+        { label:'アルバイト採用', en:'PART-TIME', tag:'クルー大募集',  url:'https://www.ivy-company.jp/recruit/information/parttime/' },
+        { label:'募集要項一覧', en:'ALL JOBS',   tag:'条件を見る',    url:'https://ivy-recruit.snar.jp/index.aspx' },
+      ]},
+    ];
+    const locations = [
+      { name:'SHACK STORIES 編集部', body:'〒150-0001\n東京都渋谷区神宮前1-1-1\nTEL：03-0000-0000（代表）' },
+      { name:'外苑いちょう並木店', body:'〒107-0061\n東京都港区北青山2-1-15\nTEL：03-0000-0001' },
+      { name:'運営会社', body:'アイビーカンパニー株式会社\nThe SAZABY LEAGUE\nTEL：03-0000-0002' },
+    ];
+
+    return {
+      pickup, people, talk, content, recruit, locations,
+      showPeople: this.state.tab === 'people',
+      showTalk: this.state.tab === 'talk',
+      peopleBtnStyle: this.state.tab === 'people' ? on : off,
+      talkBtnStyle: this.state.tab === 'talk' ? on : off,
+      setPeople: () => this.setState({ tab: 'people' }),
+      setTalk: () => this.setState({ tab: 'talk' }),
+      menuOpen: this.state.menuOpen,
+      searchOpen: this.state.searchOpen,
+      showTop: this.state.showTop,
+      toggleMenu: () => this.setState(s => ({ menuOpen: !s.menuOpen })),
+      closeMenu: () => this.setState({ menuOpen: false }),
+      toggleSearch: () => this.setState(s => ({ searchOpen: !s.searchOpen })),
+      scrollTop: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+    };
+  }
+}
+</script>
+</body>
+</html>
